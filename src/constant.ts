@@ -72,7 +72,8 @@ if (!fs.existsSync(uploadDir)) {
     console.error(`UPLOAD_DIR path exists but is not a directory: ${uploadDir}`);
     process.exit(1);
 }
-
+let wordPressUrl = process.env.WORDPRESS_URL || "https://blog.smknpasirian-lmj.sch.id";
+export const WORDPRESS_URL = wordPressUrl;
 export const PORT = port;
 export const S3_ENDPOINT= S3Endpoint;
 export const S3_ACCESS_KEY= S3AccessKey;

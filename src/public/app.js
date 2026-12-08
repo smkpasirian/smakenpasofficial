@@ -7,7 +7,7 @@ const DEFAULT_HERO_IMAGE = "https://s3.gemastika.or.id/websmakenpas-assets/uploa
 
 const apiCache = new Map();
 const inflightRequests = new Map();
-const CACHE_TTL = 5 * 60 * 1000; // 5 menit
+const CACHE_TTL = 1 * 60 * 1000; // 1 menit
 const NO_CACHE_PREFIXES = ["/api/auth/", "/api/stats", "/api/editor-"];
 
 const navItems = [

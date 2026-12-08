@@ -44,7 +44,14 @@ import {
     slugify,
     socialProfileUrl
 } from "../lib/utils";
-import {GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URI, TOKEN_SECRET, WEB_URL} from "../constant";
+import {
+    GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
+    GOOGLE_REDIRECT_URI,
+    TOKEN_SECRET,
+    WEB_URL,
+    WORDPRESS_URL
+} from "../constant";
 
 type AnyTable = any;
 
@@ -52,7 +59,7 @@ const googleAuthUrl = "https://accounts.google.com/o/oauth2/v2/auth";
 const googleTokenUrl = "https://oauth2.googleapis.com/token";
 const googleUserInfoUrl = "https://www.googleapis.com/oauth2/v3/userinfo";
 const wilayahApiBase = "https://emsifa.github.io/api-wilayah-indonesia/api";
-const defaultWordpressUrl = "https://www.smkpasirian-lmj.sch.id";
+const defaultWordpressUrl = WORDPRESS_URL;
 const lumajangDistrictFallback = [
     {id: "3508010", name: "TEMPURSARI"},
     {id: "3508020", name: "PRONOJIWO"},
@@ -1653,12 +1660,25 @@ export function apiRoutes() {
         }).returning()) as unknown as any[])[0];
         return c.json(ok({id: row?.id, status: "pending"}), 201);
     });
+    const wpCache = new Map<string, { ts: number; data: any[] }>();
+    const wpInflight = new Map<string, Promise<any[]>>();
+    const WP_CACHE_TTL = 5 * 60 * 1000; // 5 menit
 
     app.get("/public/wordpress", async (c) => {
         const settings = await db.select().from(schoolSettings).get();
-        try {
+        const wpUrl = String(settings?.wordpressUrl || defaultWordpressUrl).trim();
+        const cached = wpCache.get(wpUrl);
+        const now = Date.now();
+
+        // 1. Jika cache masih segar (< 5 menit), langsung kembalikan
+        if (cached && now - cached.ts < WP_CACHE_TTL) {
+            c.header("X-Cache", "HIT");
+            return c.json(ok(cached.data));
+        }
+
+        const fetchFromWordpress = async (): Promise<any[]> => {
             let posts: any[] = [];
-            for (const candidate of wordpressCandidates(settings?.wordpressUrl || defaultWordpressUrl)) {
+            for (const candidate of wordpressCandidates(wpUrl)) {
                 const controller = new AbortController();
                 const timeout = setTimeout(() => controller.abort(), 7000);
                 try {
@@ -1682,19 +1702,50 @@ export function apiRoutes() {
                         break;
                     }
                 } catch {
-
+                    // lanjut ke kandidat URL berikutnya
                 } finally {
                     clearTimeout(timeout);
                 }
             }
-            return c.json(ok(posts.map((post: any) => ({
+
+            const mapped = posts.map((post: any) => ({
                 title: stripHtml(post.title?.rendered),
-                excerpt: stripHtml(post.excerpt?.rendered),
+                excerpt: stripHtml(String(post.excerpt?.rendered || "").replace(/\[(&hellip;|&#8230;)]/g, "...").replace(/&hellip;|&#8230;/g, "...")),
                 date: post.date,
                 link: post.link,
                 image: post._embedded?.["wp:featuredmedia"]?.[0]?.source_url ?? ""
-            }))));
+            }));
+
+            // Simpan ke cache hanya jika berhasil mendapatkan data
+            if (mapped.length > 0) {
+                wpCache.set(wpUrl, { ts: Date.now(), data: mapped });
+            }
+            return mapped;
+        };
+
+        try {
+            // 2. Deduplikasi request bersamaan (mencegah cache stampede)
+            let pending = wpInflight.get(wpUrl);
+            if (!pending) {
+                pending = fetchFromWordpress().finally(() => wpInflight.delete(wpUrl));
+                wpInflight.set(wpUrl, pending);
+            }
+
+            const data = await pending;
+
+            // 3. Fallback ke stale cache jika fetch baru gagal/kosong
+            if (!data.length && cached?.data.length) {
+                c.header("X-Cache", "STALE");
+                return c.json(ok(cached.data));
+            }
+
+            c.header("X-Cache", "MISS");
+            return c.json(ok(data));
         } catch {
+            if (cached?.data.length) {
+                c.header("X-Cache", "STALE");
+                return c.json(ok(cached.data));
+            }
             return c.json(ok([]));
         }
     });
