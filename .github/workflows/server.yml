@@ -14,6 +14,7 @@ jobs:
       - name: Deploy via SSH
         env:
           SSH_IP: ${{ secrets.SSH_IP }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
           SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
           SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
           SSH_DIRECTORY: ${{ secrets.SSH_DIRECTORY }}
@@ -23,5 +24,5 @@ jobs:
           printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
 
-          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa "$SSH_USERNAME@$SSH_IP" \
+          ssh -o StrictHostKeyChecking=no -p "${SSH_PORT:-22}" -i ~/.ssh/id_rsa "$SSH_USERNAME@$SSH_IP" \
             "export PATH=\"\$HOME/.bun/bin:/usr/local/bin:\$PATH\" && cd \"$SSH_DIRECTORY\" && git pull && bun install --frozen-lockfile && pm2 restart all"
