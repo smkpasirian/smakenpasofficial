@@ -1,15 +1,24 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { storageMode, storageSetup } from "../src/lib/storage";
 import { normalizeBulletList, resolveGoogleSheetCsvUrl, socialProfileUrl } from "../src/lib/utils";
+import {
+  S3_ACCESS_KEY,
+  S3_BUCKET,
+  S3_ENDPOINT,
+  S3_FORCE_PATH_STYLE,
+  S3_PUBLIC_BASE_URL,
+  S3_REGION,
+  S3_SECRET_KEY
+} from "../src/constant";
 
 const originalEnv = {
-  S3_ENDPOINT: process.env.S3_ENDPOINT,
-  S3_PUBLIC_BASE_URL: process.env.S3_PUBLIC_BASE_URL,
-  S3_ACCESS_KEY: process.env.S3_ACCESS_KEY,
-  S3_SECRET_KEY: process.env.S3_SECRET_KEY,
-  S3_BUCKET: process.env.S3_BUCKET,
-  S3_REGION: process.env.S3_REGION,
-  S3_FORCE_PATH_STYLE: process.env.S3_FORCE_PATH_STYLE
+  S3_ENDPOINT: S3_ENDPOINT,
+  S3_PUBLIC_BASE_URL: S3_PUBLIC_BASE_URL,
+  S3_ACCESS_KEY: S3_ACCESS_KEY,
+  S3_SECRET_KEY: S3_SECRET_KEY,
+  S3_BUCKET: S3_BUCKET,
+  S3_REGION: S3_REGION,
+  S3_FORCE_PATH_STYLE: S3_FORCE_PATH_STYLE
 };
 
 function resetS3Env() {

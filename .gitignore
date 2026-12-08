@@ -1,6 +1,9 @@
-node_modules
-data
-uploads
-dist
+.idea/
+node_modules/
+*.log
+logs/
+data/
+uploads/
+dist/
 .env
 .DS_Store

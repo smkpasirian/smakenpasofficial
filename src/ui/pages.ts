@@ -1,27 +1,27 @@
 function requestOrigin(requestUrl?: string) {
-  try {
-    return new URL(requestUrl || "https://www.smkpasirian-lmj.sch.id").origin;
-  } catch {
-    return "https://www.smkpasirian-lmj.sch.id";
-  }
+    try {
+        return new URL(requestUrl || "https://www.smkpasirian-lmj.sch.id").origin;
+    } catch {
+        return "https://www.smkpasirian-lmj.sch.id";
+    }
 }
 
 function requestPath(requestUrl?: string) {
-  try {
-    const url = new URL(requestUrl || "https://www.smkpasirian-lmj.sch.id/");
-    return `${url.pathname}${url.search}`;
-  } catch {
-    return "/";
-  }
+    try {
+        const url = new URL(requestUrl || "https://www.smkpasirian-lmj.sch.id/");
+        return `${url.pathname}${url.search}`;
+    } catch {
+        return "/";
+    }
 }
 
 export function appShell(title = "Website Sekolah", requestUrl?: string) {
-  const origin = requestOrigin(requestUrl);
-  const description = "Website resmi SMK Negeri Pasirian sebagai pusat informasi sekolah.";
-  const logoPath = "/Logo_SMKNPasirian.png";
-  const pageUrl = `${origin}${requestPath(requestUrl)}`;
-  const ogImage = `${origin}${logoPath}`;
-  return `<!doctype html>
+    const origin = requestOrigin(requestUrl);
+    const description = "Website resmi SMK Negeri Pasirian sebagai pusat informasi sekolah.";
+    const logoPath = "/Logo_SMKNPasirian.png";
+    const pageUrl = `${origin}${requestPath(requestUrl)}`;
+    const ogImage = `${origin}${logoPath}`;
+    return `<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
@@ -73,8 +73,8 @@ export function appShell(title = "Website Sekolah", requestUrl?: string) {
 }
 
 export function adminShell(title = "Dashboard Admin") {
-  const logoPath = "/Logo_SMKNPasirian.png";
-  return `<!doctype html>
+    const logoPath = "/Logo_SMKNPasirian.png";
+    return `<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
