@@ -1701,7 +1701,8 @@ export function apiRoutes() {
                     if (posts.length) {
                         break;
                     }
-                } catch {
+                } catch (e) {
+                    console.error("Gagal mengambil data WordPress dari", candidate, e);
                     // lanjut ke kandidat URL berikutnya
                 } finally {
                     clearTimeout(timeout);
