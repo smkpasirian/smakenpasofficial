@@ -25,4 +25,4 @@ jobs:
           chmod 600 ~/.ssh/id_rsa
 
           ssh -o StrictHostKeyChecking=no -p "${SSH_PORT:-22}" -i ~/.ssh/id_rsa "$SSH_USERNAME@$SSH_IP" \
-            "export PATH=\"\$HOME/.bun/bin:/usr/local/bin:\$PATH\" && cd \"$SSH_DIRECTORY\" && git pull && bun install --frozen-lockfile && pm2 restart all"
+            "export PATH=\"\$HOME/.bun/bin:/usr/local/bin:\$PATH\" && cd \"$SSH_DIRECTORY\" && git pull origin main && bun install --frozen-lockfile && pm2 restart all"
