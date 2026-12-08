@@ -1,0 +1,27 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ACTIONS
+    steps:
+      - name: Deploy via SSH
+        env:
+          SSH_IP: ${{ secrets.SSH_IP }}
+          SSH_USERNAME: ${{ secrets.SSH_USERNAME }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_DIRECTORY: ${{ secrets.SSH_DIRECTORY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+          ssh -o StrictHostKeyChecking=no -i ~/.ssh/id_rsa "$SSH_USERNAME@$SSH_IP" \
+            "export PATH=\"\$HOME/.bun/bin:/usr/local/bin:\$PATH\" && cd \"$SSH_DIRECTORY\" && git pull && bun install --frozen-lockfile && pm2 restart all"
